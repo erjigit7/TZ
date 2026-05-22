@@ -12,24 +12,6 @@
 * **Back-pressure.** Bounded-канал с `FullMode = Wait`: при переполнении продьюсер ждёт, пока writer успеет, а не аллоцирует бесконечно.
 * **Graceful shutdown.** На остановке хоста канал закрывается через `PipelineCompletionService` → writer дочитывает хвост и flush'ит файл.
 
-## Структура решения
-
-```
-LogServer.sln
-├── src/
-│   ├── LogServer/                       — сам сервер
-│   │   ├── Program.cs                   — Generic Host, DI, конфигурация
-│   │   ├── appsettings.json             — настройки по умолчанию
-│   │   ├── Configuration/               — ServerOptions, WriterOptions
-│   │   ├── Models/LogEntry.cs           — иммутабельная DTO
-│   │   ├── Pipeline/                    — ILogPipeline + ChannelLogPipeline
-│   │   ├── Networking/                  — TcpLogServerService, ClientSession, LineParser
-│   │   └── Storage/FileWriterService.cs — единственный writer в файл
-│   └── LogClient/                       — нагрузочный клиент-симулятор
-└── tests/
-    └── LogServer.Tests/                 — xUnit-тесты (юнит + интеграционные)
-```
-
 ## Конфигурация
 
 Все параметры читаются из `appsettings.json`, переменных окружения с префиксом `LOGSERVER_` и аргументов командной строки (через ASP.NET Core-style биндинг `Microsoft.Extensions.Configuration`).
